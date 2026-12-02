@@ -766,11 +766,84 @@ Como cada uno está en su casa, abren una única sala virtual llamada "Sala Pack
 
 ## 7. Modelo relacional en 3FN
 
-- Relaciones obtenidas al aplicar la transformación del modelo conceptual.
+**Usuarios**(usuarioId, nombre, email, fechaRegistro, esVetado)
+- PK(usuarioId)
+- AK(email)
 
-### 7.1.  Justificación de la estrategia de transformación de jerarquías
+**Estudiantes**(usuarioId, carrera, biografia, disponibilidad, objetivos, contacto)
+- PK(usuarioId)
+- FK(usuarioId)/Usuarios
 
-- si se identificaron jerarquías en el MC.
+**Administradores**(usuarioId)
+- PK(usuarioId)
+- FK(usuarioId)/Usuarios
+
+**GruposEstudio**(grupoEstudioId, creadorId, nombre, materia, descripcion, esPrivado, codigoUnion, minMiembros, maxMiembros, fechaCreacion, esVetado)
+- PK(grupoEstudioId)
+- AK(codigoUnion) PUEDE SER NULL????
+- FK(creadorId)/Estudiantes
+
+**EstudiantesGrupos**(estudianteGrupoId, usuarioId, grupoEstudioId)
+- PK(estudianteGrupoId)
+- FK(usuarioId)/Estudiantes
+- FK(grupoEstudioId)/GruposEstudio
+- AK(usuarioId, grupoEstudioId)
+
+**TablonesPreguntas**(tablonPreguntasId, grupoEstudioId)
+- PK(tablonPreguntasId)
+- FK(grupoEstudioId)/GruposEstudio
+- AK(grupoEstudioId)
+
+**Publicaciones**(publicacionId, tablonPreguntasId, autorId, contenido, fechaCreacion)
+- PK(publicacionId)
+- FK(tablonPreguntasId)/TablonesPreguntas
+- FK(autorId)/Estudiantes
+
+**Preguntas**(publicacionId, titulo, estaResuelta)
+- PK(publicacionId)
+- FK(publicacionId)/Publicaciones
+
+**Respuestas**(publicacionId, preguntaId)
+- PK(publicacionId)
+- FK(publicacionId)/Publicaciones
+- FK(preguntaId)/Preguntas
+
+**SalasVirtuales**(salaVirtualId, grupoEstudioId, nombre, activa)
+- PK(salaVirtualId)
+- FK(grupoEstudioId)/GruposEstudio
+
+**EstudiantesSalasVirtuales**(estudianteSalaVirtualId, usuarioId, salaVirtualId)
+- PK(estudianteSalaVirtualId)
+- FK(usuarioId)/Estudiantes
+- FK(salaVirtualId)/SalasVirtuales
+- AK(usuarioId, salaVirtualId)
+
+**Quedadas**(quedadaId, grupoEstudioId, titulo, fechaHora, duracionEstimada, esVirtual, ubicacionOEnlace)
+- PK(quedadaId)
+- FK(grupoEstudioId)/GruposEstudio
+
+**EstudiantesQuedadas**(estudianteQuedadaId, usuarioId, quedadaId)
+- PK(estudianteQuedadaId)
+- FK(usuarioId)/Estudiantes
+- FK(quedadaId)/Quedadas
+- AK(usuarioId, quedadaId)
+
+
+### Reglas de transformación aplicadas ¿¿¿¿¿¿??????
+
+### 7.1. Justificación de la estrategia de transformación de jerarquías
+
+Se ha aplicado la estrategia **"una relación para cada clase de la jerarquía"** en las dos jerarquías del modelo:
+
+* **Usuario → Estudiante / Administrador**
+  * Evita los `NULL` de la estrategia de relación única. Los administradores no tienen carrera, biografía, etc., así que se tendría una BD dispersa.
+  * Evita duplicar `email` y sus restricciones en cada subclase, como pasaría con una relación por subclase concreta.
+  * La relación `Administradores` solo contiene la clave porque sus estadísticas son derivadas, pero se mantiene para poder referenciar y distinguir administradores.
+  * El atributo `esAdministrador` de R.I.06 queda como dato derivado: un usuario es administrador si aparece en `Administradores`.
+* **Publicación → Pregunta / Respuesta**
+  * `Publicacion` es instanciable, porque el material de estudio (R.F.12) no es ni pregunta ni respuesta. Por eso no vale la estrategia de *"solo subclases concretas"*.
+  * `Respuesta` tiene una asociación propia con `Pregunta` y `Pregunta` tiene atributos propios, así que una única relación mezclaría columnas que no aplican.
+  * Las consultas sobre toda la superclase, como el tablón completo o el borrado de publicaciones por el administrador (R.F.23), se resuelven con una sola relación, `Publicaciones`.
 
 
 ### 8. Matriz de trazabilidad MC/SQL (opcional):
