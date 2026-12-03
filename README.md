@@ -780,7 +780,6 @@ Como cada uno está en su casa, abren una única sala virtual llamada "Sala Pack
 
 **GruposEstudio**(grupoEstudioId, creadorId, nombre, materia, descripcion, esPrivado, codigoUnion, minMiembros, maxMiembros, fechaCreacion, esVetado)
 - PK(grupoEstudioId)
-- AK(codigoUnion) PUEDE SER NULL????
 - FK(creadorId)/Estudiantes
 
 **EstudiantesGrupos**(estudianteGrupoId, usuarioId, grupoEstudioId)
