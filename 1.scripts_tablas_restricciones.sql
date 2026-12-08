@@ -1,18 +1,19 @@
-DROP TABLE IF EXISTS Usuarios;
-DROP TABLE IF EXISTS Estudiantes;
-DROP TABLE IF EXISTS Administradores;
-DROP TABLE IF EXISTS GruposEstudio;
-DROP TABLE IF EXISTS EstudiantesGrupos;
-DROP TABLE IF EXISTS TablonesPreguntas;
-DROP TABLE IF EXISTS Publicaciones;
-DROP TABLE IF EXISTS Preguntas;
-DROP TABLE IF EXISTS Respuestas;
-DROP TABLE IF EXISTS SalasVirtuales;
-DROP TABLE IF EXISTS Quedadas;
-DROP TABLE IF EXISTS EstudiantesSalasQuedadas;
+-- 1. Borrar primero las tablas hijas y al final las tablas padre
 DROP TABLE IF EXISTS EstudiantesQuedadas;
+DROP TABLE IF EXISTS Quedadas;
+DROP TABLE IF EXISTS EstudiantesSalasVirtuales;
+DROP TABLE IF EXISTS SalasVirtuales;
+DROP TABLE IF EXISTS Respuestas;
+DROP TABLE IF EXISTS Preguntas;
+DROP TABLE IF EXISTS Publicaciones;
+DROP TABLE IF EXISTS TablonesPreguntas;
+DROP TABLE IF EXISTS EstudiantesGrupos;
+DROP TABLE IF EXISTS GruposEstudio;
+DROP TABLE IF EXISTS Administradores;
+DROP TABLE IF EXISTS Estudiantes;
+DROP TABLE IF EXISTS Usuarios;
 
-
+-- 2. Creación de tablas
 CREATE TABLE Usuarios(
     usuarioId INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(100) NOT NULL,
@@ -46,7 +47,7 @@ CREATE TABLE Administradores(
 
 CREATE TABLE GruposEstudio(
     grupoEstudioId INT NOT NULL AUTO_INCREMENT,
-    creadorId INT NOT NULL,
+    creadorId INT NULL, -- Cambiado a NULL para permitir ON DELETE SET NULL
     nombre VARCHAR(150) NOT NULL,
     materia VARCHAR(150) NOT NULL,
     descripcion TEXT,
@@ -58,10 +59,11 @@ CREATE TABLE GruposEstudio(
     esVetado BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY(grupoEstudioId),
     FOREIGN KEY(creadorId)
-        REFERENCES Estudiantes(usuarioId),
+        REFERENCES Estudiantes(usuarioId) -- Eliminada la coma sobrante
+        ON DELETE SET NULL,
     CHECK (minMiembros >= 1),
-    CONSTRAINT maxMiembrosValido CHECK (maxMiembros >= minMiembros),
-    CONSTRAINT codigoGrupoPrivado CHECK (esPrivado = FALSE OR codigoUnion IS NOT NULL)
+    CHECK (maxMiembros >= minMiembros AND maxMiembros <= 20),
+    CHECK (esPrivado = FALSE OR codigoUnion IS NOT NULL)
 );
 
 CREATE TABLE EstudiantesGrupos(
