@@ -687,12 +687,13 @@ Como [tipo de usuario]
 quiero [servicio]
 para [razón]
 
--- fin entregable 1 --
 
 ## 5. Modelo conceptual
 
 ### 5.1. Diagramas de clases UML
-<img width="1102" height="981" alt="image" src="https://github.com/user-attachments/assets/533d9d75-7059-465a-9a37-fb25edf0ef49" />
+<img width="1737" height="1467" alt="image" src="https://github.com/user-attachments/assets/21267908-20ad-48f6-bee0-0edc68dfd8ad" />
+
+
 
 ### 5.2. Escenarios de prueba
 
