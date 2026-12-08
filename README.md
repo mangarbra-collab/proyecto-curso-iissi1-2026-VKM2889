@@ -463,7 +463,6 @@ Como Administrador, quiero consultar el registro completo de Usuarios del sistem
 **Los atributos de este requisito son:**
 - `nombre`: Nombre completo.
 - `email`: Dirección de correo electrónico.
-- `esAdministrador`: Tipo de privilegios (Estudiante / Administrador).
 - `fechaRegistro`: Fecha de alta en el sistema.
 - `esVetado`: Estado de moderación del usuario (Activo / Vetado).
 - `gruposPertenecientes`: Lista de identificadores de grupos donde está inscrito.
@@ -838,7 +837,6 @@ Se ha aplicado la estrategia **"una relación para cada clase de la jerarquía"*
   * Evita los `NULL` de la estrategia de relación única. Los administradores no tienen carrera, biografía, etc., así que se tendría una BD dispersa.
   * Evita duplicar `email` y sus restricciones en cada subclase, como pasaría con una relación por subclase concreta.
   * La relación `Administradores` solo contiene la clave porque sus estadísticas son derivadas, pero se mantiene para poder referenciar y distinguir administradores.
-  * El atributo `esAdministrador` de R.I.06 queda como dato derivado: un usuario es administrador si aparece en `Administradores`.
 * **Publicación → Pregunta / Respuesta**
   * `Publicacion` es instanciable, porque el material de estudio (R.F.12) no es ni pregunta ni respuesta. Por eso no vale la estrategia de *"solo subclases concretas"*.
   * `Respuesta` tiene una asociación propia con `Pregunta` y `Pregunta` tiene atributos propios, así que una única relación mezclaría columnas que no aplican.
