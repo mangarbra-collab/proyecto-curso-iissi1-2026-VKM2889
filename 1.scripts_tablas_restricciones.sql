@@ -18,7 +18,7 @@ CREATE TABLE Usuarios(
     usuarioId INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL,
-    fechaRegistro DATETIME NOT NULL,
+    fechaRegistro DATE NOT NULL,
     esVetado BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY(usuarioId),
     UNIQUE(email)
@@ -53,9 +53,9 @@ CREATE TABLE GruposEstudio(
     descripcion TEXT,
     esPrivado BOOLEAN NOT NULL DEFAULT FALSE,
     codigoUnion VARCHAR(50),
-    minMiembros INT NOT NULL DEFAULT 2,
+    minMiembros INT NOT NULL DEFAULT 1,
     maxMiembros INT NOT NULL,
-    fechaCreacion DATETIME NOT NULL,
+    fechaCreacion DATE NOT NULL,
     esVetado BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY(grupoEstudioId),
     FOREIGN KEY(creadorId)
@@ -95,7 +95,7 @@ CREATE TABLE Publicaciones(
     tablonPreguntasId INT NOT NULL,
     autorId INT NOT NULL,
     contenido TEXT NOT NULL,
-    fechaCreacion DATETIME NOT NULL,
+    fechaCreacion DATE NOT NULL,
     PRIMARY KEY(publicacionId),
     FOREIGN KEY(tablonPreguntasId)
         REFERENCES TablonesPreguntas(tablonPreguntasId)
