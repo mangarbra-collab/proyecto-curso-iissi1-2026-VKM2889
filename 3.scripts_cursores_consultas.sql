@@ -16,7 +16,7 @@ GROUP BY g.grupoEstudioId, g.nombre, g.materia, g.maxMiembros;
 -- (RF-10) Buscar miembros de un grupo por nombre
 SELECT u.usuarioId, u.nombre, e.carrera
 FROM EstudiantesGrupos eg
-JOIN Usuarios u ON u.usuarioId = eg.usuarioIdusuarios
+JOIN Usuarios u ON u.usuarioId = eg.usuarioId
 JOIN Estudiantes e ON e.usuarioId = eg.usuarioId
 WHERE eg.grupoEstudioId = 1 AND u.nombre LIKE '%Juan%';
 
