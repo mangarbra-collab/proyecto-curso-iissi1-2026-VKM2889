@@ -75,3 +75,43 @@ BEGIN
     END IF;
 END //
 DELIMITER ;
+
+-- INSERTS DE PRUEBA PARA TRIGGERS
+-- PRUEBA T1 (RN-07): tCorreoInstitucional
+-- Error esperado: 'RN-07: el correo debe ser @alum.us.es'
+INSERT INTO Usuarios (nombre, email, fechaRegistro, esVetado)
+VALUES ('Usuario Externo', 'externo@gmail.com', '2026-09-20', FALSE);
+
+INSERT INTO Estudiantes (usuarioId, carrera, biografia, disponibilidad, objetivos, contacto)
+VALUES (LAST_INSERT_ID(), 'Derecho', 'Prueba RN-07', 'Tardes', 'Probar trigger', '@externo');
+
+
+-- PRUEBA T2a (RN-06): tAccesoGrupo - Usuario vetado
+-- Error esperado: 'RN-06: usuario vetado'
+INSERT INTO EstudiantesGrupos (usuarioId, grupoEstudioId)
+VALUES (5, 1);
+
+
+-- PRUEBA T2b (RN-01): tAccesoGrupo - Grupo completo
+-- Error esperado: 'RN-01: grupo completo'
+INSERT INTO EstudiantesGrupos (usuarioId, grupoEstudioId)
+VALUES (3, 3);
+
+
+-- PRUEBA T3 (RN-04): tUnaSalaActiva
+-- Error esperado: 'RN-04: ya hay una sala activa'
+INSERT INTO SalasVirtuales (grupoEstudioId, nombre, activa)
+VALUES (2, 'Segunda Sala Activa', TRUE);
+
+
+-- PRUEBA T4 (RN-09): tFechaQuedada
+-- Error esperado: 'RN-09: quedada anterior al grupo'
+INSERT INTO Quedadas (grupoEstudioId, titulo, fechaHora, duracionEstimada, esVirtual, ubicacionOEnlace)
+VALUES (1, 'Quedada imposible', '2026-09-01 10:00:00', 60, TRUE, 'https://meet.us.es/error');
+
+
+-- PRUEBA T5 (RN-11): tFechaPublicacion
+-- Error esperado: 'RN-11: publicación anterior al grupo'
+INSERT INTO Publicaciones (tablonPreguntasId, autorId, contenido, fechaCreacion)
+VALUES (1, 1, 'Publicación con fecha anterior a la creación del grupo.', '2026-09-05');
+
