@@ -1,171 +1,90 @@
--- R.F.07: Búsqueda de grupos (se delega la tarea de filtrado por nombre/materia a la aplicación final)
-SELECT 
-    g.grupoEstudioId,
-    g.nombre,
-    g.materia,
-    g.descripcion,
-    g.minMiembros,
-    g.maxMiembros,
-    COUNT(eg.usuarioId) AS miembrosActuales,
-    g.fechaCreacion
+-- (RF-07) Buscar grupos públicos por nombre o materia
+SELECT g.grupoEstudioId, g.nombre, g.materia, COUNT(eg.usuarioId) AS miembros, g.maxMiembros
 FROM GruposEstudio g
-LEFT JOIN EstudiantesGrupos eg ON g.grupoEstudioId = eg.grupoEstudioId
-WHERE g.esPrivado = FALSE
-  AND g.esVetado = FALSE
-GROUP BY g.grupoEstudioId
-ORDER BY g.fechaCreacion DESC;
+LEFT JOIN EstudiantesGrupos eg ON eg.grupoEstudioId = g.grupoEstudioId
+WHERE g.esPrivado = FALSE AND g.esVetado = FALSE
+  AND (g.nombre LIKE '%IISSI%' OR g.materia LIKE '%IISSI%')
+GROUP BY g.grupoEstudioId, g.nombre, g.materia, g.maxMiembros;
 
--- R.F.10: Búsqueda de miembros en un grupo (se delega el filtrado por grupo de estudio y nombre de usuario a la aplicación final)
-SELECT 
-    eg.grupoEstudioId,
-    u.usuarioId,
-    u.nombre,
-    e.carrera,
-    e.disponibilidad,
-    e.contacto
+	-- También se puede hacer la consulta de este modo:
+	SELECT grupoEstudioId, nombre, materia, fNumMiembros(grupoEstudioId) AS miembros, maxMiembros
+	FROM GruposEstudio
+	WHERE esPrivado = FALSE AND esVetado = FALSE
+  	AND (nombre LIKE '%IISSI%' OR materia LIKE '%IISSI%');
+
+
+-- (RF-10) Buscar miembros de un grupo por nombre
+SELECT u.usuarioId, u.nombre, e.carrera
 FROM EstudiantesGrupos eg
-JOIN Estudiantes e ON eg.usuarioId = e.usuarioId
-JOIN Usuarios u ON e.usuarioId = u.usuarioId
-WHERE u.esVetado = FALSE
-GROUP BY eg.grupoEstudioId
-ORDER BY eg.grupoEstudioId, u.nombre ASC;
+JOIN Usuarios u ON u.usuarioId = eg.usuarioIdusuarios
+JOIN Estudiantes e ON e.usuarioId = eg.usuarioId
+WHERE eg.grupoEstudioId = 1 AND u.nombre LIKE '%Juan%';
 
--- R.F.16: Búsqueda de salas virtuales activas y participantes conectados (se delega el filtro por grupo de estudio a la aplicación final)
-SELECT 
-    sv.grupoEstudioId,
-    sv.salaVirtualId,
-    sv.nombre AS nombreSala,
-    sv.activa,
-    COUNT(esv.usuarioId) AS participantesConectados
-FROM SalasVirtuales sv
-LEFT JOIN EstudiantesSalasVirtuales esv ON sv.salaVirtualId = esv.salaVirtualId
-WHERE sv.activa = TRUE
-GROUP BY sv.grupoEstudioId;
-
--- R.F.20: Búsqueda de quedadas futuras de los grupos (se delega el filtrado por un grupo de estudio y fecha a la aplicación final)
-SELECT 
-    q.grupoEstudioId,
-    q.quedadaId,
-    q.titulo,
-    q.fechaHora,
-    q.duracionEstimada,
-    q.esVirtual,
-    q.ubicacionOEnlace,
-    COUNT(eq.usuarioId) AS totalAsistentes
+-- (RF-20) Próximas quedadas de un grupo
+SELECT q.titulo, q.fechaHora, q.duracionEstimada, q.ubicacionOEnlace, COUNT(eq.usuarioId) AS asistentes
 FROM Quedadas q
-LEFT JOIN EstudiantesQuedadas eq ON q.quedadaId = eq.quedadaId
-WHERE q.fechaHora >= NOW()
-GROUP BY q.grupoEstudioId
-ORDER BY q.grupoEstudioId, q.fechaHora ASC;
+LEFT JOIN EstudiantesQuedadas eq ON eq.quedadaId = q.quedadaId
+WHERE q.grupoEstudioId = 1 AND q.fechaHora >= NOW()
+GROUP BY q.quedadaId, q.titulo, q.fechaHora, q.duracionEstimada, q.ubicacionOEnlace
+ORDER BY q.fechaHora ASC;
 
--- R.F.24: Consulta de quedadas de cualquier grupo (Admin)
-SELECT 
-    q.quedadaId,
-    g.nombre AS nombreGrupo,
-    g.esPrivado,
-    q.titulo,
-    q.fechaHora,
-    q.duracionEstimada,
-    q.esVirtual,
-    q.ubicacionOEnlace
-FROM Quedadas q
-JOIN GruposEstudio g ON q.grupoEstudioId = g.grupoEstudioId
-ORDER BY q.fechaHora DESC;
+	-- También se puede hacer la consulta de este modo:
+	SELECT titulo, fechaHora, duracionEstimada, ubicacionOEnlace, fNumAsistentes(quedadaId) AS asistentes
+	FROM Quedadas
+	WHERE grupoEstudioId = 1 AND fechaHora >= NOW()
+	ORDER BY fechaHora ASC;
 
--- R.F.26: Búsqueda de datos de perfil de estudiantes (se delega el filtrado por usuarios a la aplicación final)
-SELECT 
-    u.usuarioId,
-    u.nombre,
-    e.carrera,
-    e.biografia,
-    e.disponibilidad,
-    e.objetivos,
-    e.contacto
-FROM Usuarios u
-JOIN Estudiantes e ON u.usuarioId = e.usuarioId
-WHERE u.esVetado = FALSE;
 
--- R.F.27 y R.F.28: Consulta y filtrado de material de estudio (se delega el filtro por grupo y texto a la aplicación final)
-SELECT 
-    tp.grupoEstudioId,
-    p.publicacionId,
-    u.nombre AS autor,
-    p.contenido,
-    p.fechaCreacion
+-- (RF-26) Perfiles de los miembros de un grupo
+SELECT u.nombre, e.carrera, e.biografia, e.disponibilidad, e.objetivos, e.contacto
+FROM EstudiantesGrupos eg
+JOIN Usuarios u ON u.usuarioId = eg.usuarioId
+JOIN Estudiantes e ON e.usuarioId = eg.usuarioId
+WHERE eg.grupoEstudioId = 1;
+
+-- (RF-27, RF-28) Material del tablón (publicaciones que no son pregunta ni respuesta)
+SELECT p.publicacionId, p.contenido, p.fechaCreacion
 FROM Publicaciones p
-JOIN TablonesPreguntas tp ON p.tablonPreguntasId = tp.tablonPreguntasId
-JOIN Usuarios u ON p.autorId = u.usuarioId
-LEFT JOIN Preguntas pr ON p.publicacionId = pr.publicacionId
-LEFT JOIN Respuestas r ON p.publicacionId = r.publicacionId
-WHERE pr.publicacionId IS NULL
-  AND r.publicacionId IS NULL
-GROUP BY tp.grupoEstudioId
-ORDER BY tp.grupoEstudioId, p.fechaCreacion DESC;
+JOIN TablonesPreguntas t ON t.tablonPreguntasId = p.tablonPreguntasId
+WHERE t.grupoEstudioId = 1
+  AND p.publicacionId NOT IN (SELECT publicacionId FROM Preguntas)
+  AND p.publicacionId NOT IN (SELECT publicacionId FROM Respuestas)
+  AND p.contenido LIKE '%apuntes%';
 
--- R.F.29: Consulta de preguntas del tablón (se delega el filtrado por el grupo de estudio y resolución a la aplicación final)
-SELECT 
-    tp.grupoEstudioId,
-    pr.publicacionId AS preguntaId,
-    u.nombre AS autor,
-    pr.titulo,
-    p.contenido,
-    pr.estaResuelta,
-    p.fechaCreacion
-FROM Preguntas pr
-JOIN Publicaciones p ON pr.publicacionId = p.publicacionId
-JOIN TablonesPreguntas tp ON p.tablonPreguntasId = tp.tablonPreguntasId
-JOIN Usuarios u ON p.autorId = u.usuarioId
-GROUP BY tp.grupoEstudioId
-ORDER BY tp.grupoEstudioId, p.fechaCreacion DESC;
+-- (RF-29) Preguntas pendientes de un grupo
+SELECT q.publicacionId, q.titulo, p.fechaCreacion
+FROM Preguntas q
+JOIN Publicaciones p ON p.publicacionId = q.publicacionId
+JOIN TablonesPreguntas t ON t.tablonPreguntasId = p.tablonPreguntasId
+WHERE t.grupoEstudioId = 1 AND q.estaResuelta = FALSE
+ORDER BY p.fechaCreacion ASC;
 
--- R.F.30: Consulta de respuestas del tablón asociadas a preguntas (se delega el filtrado por preguntas a la aplicación final)
-SELECT 
-    r.preguntaId,
-    r.publicacionId AS respuestaId,
-    u.nombre AS autorRespuesta,
-    p.contenido,
-    p.fechaCreacion
+-- (RF-30) Respuestas de una pregunta
+SELECT u.nombre AS autor, p.contenido, p.fechaCreacion
 FROM Respuestas r
-JOIN Publicaciones p ON r.publicacionId = p.publicacionId
-JOIN Usuarios u ON p.autorId = u.usuarioId
-GROUP BY r.preguntaId
-ORDER BY r.preguntaId, p.fechaCreacion ASC;
+JOIN Publicaciones p ON p.publicacionId = r.publicacionId
+JOIN Usuarios u ON u.usuarioId = p.autorId
+WHERE r.preguntaId = 1
+ORDER BY p.fechaCreacion ASC;
 
--- R.F.31: Consulta global de usuarios registrados (Admin)
-SELECT 
-    usuarioId,
-    nombre,
-    email,
-    fechaRegistro,
-    esVetado
+-- (RF-31, RF-32) Usuarios vetados
+SELECT usuarioId, nombre, email, fechaRegistro
 FROM Usuarios
-ORDER BY fechaRegistro DESC;
+WHERE esVetado = TRUE;
 
--- R.F.32: Filtrado global de usuarios registrados por estado vetado/activo (Admin)
-SELECT 
-    usuarioId,
-    nombre,
-    email,
-    fechaRegistro,
-    esVetado
-FROM Usuarios
-WHERE esVetado = TRUE
-ORDER BY fechaRegistro DESC;
+-- (RF-33, RI-07) Estadísticas globales
+SELECT (SELECT COUNT(*) FROM Usuarios) AS totalUsuarios,
+       (SELECT COUNT(*) FROM GruposEstudio) AS totalGrupos,
+       (SELECT COUNT(*) FROM Quedadas) AS totalQuedadas,
+       (SELECT COUNT(*) FROM Publicaciones) AS totalPublicaciones,
+       (SELECT COUNT(*) FROM Usuarios WHERE esVetado = TRUE) AS usuariosVetados,
+       (SELECT COUNT(*) FROM GruposEstudio WHERE esVetado = TRUE) AS gruposVetados;
 
--- R.F.33: Consulta global de estadísticas de la plataforma (Admin)
-SELECT
-    (SELECT COUNT(*) FROM Usuarios) AS totalUsuarios,
-    (SELECT COUNT(*) FROM Usuarios WHERE esVetado = FALSE) AS totalUsuariosActivos,
-    (SELECT COUNT(*) FROM Usuarios WHERE esVetado = TRUE) AS totalUsuariosVetados,
-    (SELECT COUNT(*) FROM Estudiantes) AS totalEstudiantes,
-    (SELECT COUNT(*) FROM Administradores) AS totalAdministradores,
-    (SELECT COUNT(*) FROM GruposEstudio WHERE esVetado = FALSE) AS totalGruposActivos,
-    (SELECT COUNT(*) FROM GruposEstudio WHERE esVetado = TRUE) AS totalGruposVetados,
-    (SELECT COUNT(*) FROM TablonesPreguntas) AS totalTablones,
-    (SELECT COUNT(*) FROM Publicaciones) AS totalPublicaciones,
-    (SELECT COUNT(*) FROM Preguntas) AS totalPreguntas,
-    (SELECT COUNT(*) FROM Preguntas WHERE estaResuelta = TRUE) AS totalPreguntasResueltas,
-    (SELECT COUNT(*) FROM Respuestas) AS totalRespuestas,
-    (SELECT COUNT(*) FROM SalasVirtuales WHERE activa = TRUE) AS totalSalasVirtualesActivas,
-    (SELECT COUNT(*) FROM Quedadas) AS totalQuedadas,
-    (SELECT COUNT(*) FROM Quedadas WHERE esVirtual = TRUE) AS totalQuedadasVirtuales;
+-- (RI-03) Contadores de cada tablón
+SELECT t.grupoEstudioId,
+       COUNT(q.publicacionId) AS totalPreguntas,
+       COALESCE(SUM(q.estaResuelta), 0) AS totalResueltas
+FROM TablonesPreguntas t
+LEFT JOIN Publicaciones p ON p.tablonPreguntasId = t.tablonPreguntasId
+LEFT JOIN Preguntas q ON q.publicacionId = p.publicacionId
+GROUP BY t.grupoEstudioId;
