@@ -811,12 +811,6 @@ Como cada uno está en su casa, abren una única sala virtual llamada "Sala Pack
 - PK(salaVirtualId)
 - FK(grupoEstudioId)/GruposEstudio
 
-**EstudiantesSalasVirtuales**(estudianteSalaVirtualId, usuarioId, salaVirtualId)
-- PK(estudianteSalaVirtualId)
-- FK(usuarioId)/Estudiantes
-- FK(salaVirtualId)/SalasVirtuales
-- AK(usuarioId, salaVirtualId)
-
 **Quedadas**(quedadaId, grupoEstudioId, titulo, fechaHora, duracionEstimada, esVirtual, ubicacionOEnlace)
 - PK(quedadaId)
 - FK(grupoEstudioId)/GruposEstudio
@@ -827,8 +821,6 @@ Como cada uno está en su casa, abren una única sala virtual llamada "Sala Pack
 - FK(quedadaId)/Quedadas
 - AK(usuarioId, quedadaId)
 
-
-### Reglas de transformación aplicadas ¿¿¿¿¿¿??????
 
 ### 7.1. Justificación de la estrategia de transformación de jerarquías
 
@@ -844,29 +836,22 @@ Se ha aplicado la estrategia **"una relación para cada clase de la jerarquía"*
   * Las consultas sobre toda la superclase, como el tablón completo o el borrado de publicaciones por el administrador (R.F.23), se resuelven con una sola relación, `Publicaciones`.
 
 
-### 8. Matriz de trazabilidad MC/SQL (opcional):
-
-- Restricciones sobre el MC / Elementos del modelo tecnológico (SQL) (Triggers, checks, etc.)
-- Incluir Reglas de negocio — Constraints/Triggers en las matrices de trazabilidad para el entregable 3
-
-|       | EntidadX   | AsociaciónX  | RestricciónX  | Entidad2 ...   | 
-|:-------|:-------|:-------|:-------|:-------|
-| TABLA-1 |        |        |        |        |
-| TABLA-2 |        |        |        |        |
-| TABLA-3 |        |        |        |        |
-| TABLA-4 |        |        |        |        |
-| TRIG-1 |        |        |        |        |
-| TRIG-2 | X      | X      |        | X      |
-| TRIG-3 |        | X      |        | X      |
-| TRIG-4 |        |        | X      |        |
-| CONST-1 |        |        |        |        |
-| CONST-2 | X      | X      |        | X      |
-| CONST-3 |        | X      |        | X      |
-| CONST-4 |        |        | X      |        |
-
-Se consideran todo tipo de constraints declarativas (aquellas definidas durante el CREATE TABLE).
--- fin entregable 3 --
 
 ## Referencias
-
+Bibliografía General
+INGENIERIA DEL SOFTWARE UN ENFOQUE PRACTICO
+Autores: Pressman, Roger S.
+Edición: 
+Publicación: McGraw-Hill Interamericana de España S.L., 2010
+ISBN: 
+UML Distilled
+Autores: M. Fowler
+Edición: 
+Publicación: (6th edition).Addison-Wesley, 2004. R.
+ISBN: 
+Fundamentos de Bases de Datos 
+Autores:  A. Silberschatz, H. Korth, S. Sudarskhan
+Edición: 
+Publicación: (6a edición),McGraw-Hill, 2014.
+ISBN
 
