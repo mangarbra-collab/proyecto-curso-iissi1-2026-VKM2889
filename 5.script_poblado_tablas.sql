@@ -56,9 +56,6 @@ INSERT INTO SalasVirtuales (grupoEstudioId, nombre, activa) VALUES
 (2, 'Sala Packet Tracer', TRUE),
 (1, 'Sala Repaso SQL - Cerrada', FALSE);
 
-INSERT INTO EstudiantesSalasVirtuales (usuarioId, salaVirtualId) VALUES
-(3, 1),
-(4, 1);
 
 INSERT INTO Quedadas (grupoEstudioId, titulo, fechaHora, duracionEstimada, esVirtual, ubicacionOEnlace) VALUES
 (1, 'Repaso examen IISSI-1', '2026-10-20 17:00:00', 120, FALSE, 'CRAI de Reina Mercedes - Sala de estudio 4'),
